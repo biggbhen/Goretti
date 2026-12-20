@@ -1,0 +1,138 @@
+---
+import '../styles/global.css';
+import SocialIcon from '../components/SocialIcon.astro';
+import { site, socials } from '../data/site';
+
+interface Props { title?: string; description?: string; hideCta?: boolean }
+const { title, description = `${site.name} — content creator and brand partner. ${site.intro}`, hideCta = false } = Astro.props;
+const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · Content creator`;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const links = [
+  { href: '/about', label: 'About' },
+  { href: '/services', label: 'Services' },
+  { href: '/work', label: 'Work' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#050b1f" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <header class="nav-wrap">
+      <nav class="nav glass container" aria-label="Main">
+        <a href="/" class="brand">{site.name}<span class="spark">✦</span></a>
+        <button class="menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+          <span></span><span></span>
+        </button>
+        <div class="nav-links" id="nav-links">
+          {links.map((l) => (
+            <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>
+          ))}
+          <a href="/contact" class="btn btn-primary nav-cta">Work with me</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    {!hideCta && (
+      <section class="container">
+        <div class="cta-band">
+          <span class="eyebrow">Let's collaborate</span>
+          <h2>Got a product people should see?</h2>
+          <p class="lead">Let's make something they'll remember.</p>
+          <a href="/contact" class="btn btn-primary">Work with me</a>
+        </div>
+      </section>
+    )}
+
+    <footer class="footer container">
+      <div class="footer-top">
+        <a href="/" class="brand">{site.name}<span class="spark">✦</span></a>
+        <div class="socials">
+          {socials.map((s) => (
+            <a href={s.url} class="social" target="_blank" rel="noopener" aria-label={`${s.name} ${s.handle}`}>
+              <SocialIcon name={s.name} />
+            </a>
+          ))}
+        </div>
+      </div>
+      <div class="footer-bottom muted">
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+        <span>© {new Date().getFullYear()} {site.name}</span>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+      const nav = document.querySelector('.nav');
+      btn?.addEventListener('click', () => {
+        const open = nav?.classList.toggle('open') ?? false;
+        btn.setAttribute('aria-expanded', String(open));
+        btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .nav-wrap { position: sticky; top: 0; z-index: 50; padding-top: var(--space-4); }
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 10px 24px; border-radius: var(--radius-full); }
+  .brand { font-family: var(--font-display); font-size: 24px; color: var(--ink); letter-spacing: -.01em; }
+  .brand:hover { color: var(--ink); }
+  .spark { color: var(--electric); font-size: 14px; margin-left: 4px; vertical-align: super; }
+  .nav-links { display: flex; align-items: center; gap: var(--space-6); }
+  .nav-links a:not(.btn) { color: var(--ink-muted); font-weight: 600; font-size: 15px; }
+  .nav-links a:not(.btn):hover, .nav-links a[aria-current='page'] { color: var(--ink); }
+  .nav-cta { padding: 10px 20px; }
+  .menu-btn { display: none; background: none; border: 0; width: 44px; height: 44px; cursor: pointer; position: relative; }
+  .menu-btn span { position: absolute; left: 11px; right: 11px; height: 2px; background: var(--ink); border-radius: 2px; transition: transform .25s; }
+  .menu-btn span:first-child { top: 17px; } .menu-btn span:last-child { top: 25px; }
+  @media (max-width: 760px) {
+    .nav { flex-wrap: wrap; border-radius: var(--radius-md); }
+    .menu-btn { display: block; }
+    .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; gap: var(--space-2); padding: var(--space-4) 14px var(--space-2); }
+    .nav-links a:not(.btn) { padding: 8px 0; font-size: 17px; }
+    .nav-cta { justify-content: center; }
+    .nav.open .nav-links { display: flex; }
+    .nav.open .menu-btn span:first-child { transform: translateY(4px) rotate(45deg); }
+    .nav.open .menu-btn span:last-child { transform: translateY(-4px) rotate(-45deg); }
+  }
+
+  .cta-band {
+    position: relative; overflow: hidden; text-align: center; margin-block: var(--space-24) var(--space-12);
+    padding: var(--space-24) var(--space-6); border-radius: var(--radius-lg);
+    background: radial-gradient(90% 120% at 50% 0%, #38bdf84d, transparent 60%), linear-gradient(160deg, var(--sapphire-strong), var(--deep-band) 65%, #081333);
+    box-shadow: inset 0 1px 0 #ffffff40, var(--glow);
+  }
+  .cta-band::before { content: ''; position: absolute; inset: 0 0 55% 0; background: linear-gradient(180deg, #ffffff1a, transparent); pointer-events: none; }
+  .cta-band .eyebrow { color: #bae6fd; }
+  .cta-band .lead { margin: var(--space-4) auto var(--space-6); color: #dbeafe; }
+  .cta-band .btn-primary { background: #ffffff; color: var(--sapphire-strong); }
+
+  .footer { padding-block: var(--space-12); border-top: 1px solid var(--line); }
+  .footer-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+  .socials { display: flex; gap: var(--space-2); }
+  .social {
+    width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%;
+    background: var(--surface-glass); border: 1px solid var(--line); color: var(--ink); box-shadow: var(--gloss-edge);
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+  }
+  .social:hover { color: var(--ink); border-color: var(--sapphire); box-shadow: var(--gloss-edge), var(--glow); transform: translateY(-2px); }
+  .footer-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-6); font-size: 14px; }
+</style>

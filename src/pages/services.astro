@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { services } from '../data/site';
+const steps = [
+  { title: 'Enquire', text: 'Tell me about your brand, product and goals.' },
+  { title: 'Plan the brief', text: 'We agree deliverables, timeline, usage and price.' },
+  { title: 'Create and approve', text: 'I film and edit; you review before anything goes live.' },
+  { title: 'Post and report', text: 'Content goes live and you get the numbers after.' },
+];
+const faqs = [
+  { q: 'How long does it take?', a: 'Most projects take 5 to 10 working days from an agreed brief. Rush jobs are possible on request.' },
+  { q: 'Can I use the content in ads?', a: 'Yes. Usage rights for your own pages and paid ads can be included; we agree the period up front.' },
+  { q: 'How many revisions do I get?', a: 'One round of revisions is included. More can be added if needed.' },
+];
+---
+<Base title="Services">
+  <section class="container section">
+    <div class="section-head">
+      <span class="eyebrow reveal">Services</span>
+      <h1 class="page-title reveal d1">How we can <span class="gloss-text">work together</span></h1>
+      <p class="lead reveal d2">Three ways to put your brand in front of people who actually pay attention.</p>
+    </div>
+    <div class="grid grid-3">
+      {services.map((s, i) => (
+        <article id={s.slug} class="glass card svc">
+          <span class="num">0{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p class="muted">{s.detail}</p>
+          <div class="price">{s.price}</div>
+          <a href={`/contact?service=${s.slug}`} class="btn btn-glass">Enquire</a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="section-head">
+      <span class="eyebrow">How it works</span>
+      <h2>From hello to live</h2>
+    </div>
+    <ol class="steps grid grid-4">
+      {steps.map((s, i) => (
+        <li class="glass card"><span class="step-n">{i + 1}</span><h3>{s.title}</h3><p class="muted">{s.text}</p></li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="container section">
+    <div class="section-head">
+      <span class="eyebrow">FAQ</span>
+      <h2>Good to know</h2>
+    </div>
+    <div class="faqs">
+      {faqs.map((f) => (
+        <details class="glass faq"><summary>{f.q}</summary><p class="muted">{f.a}</p></details>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .svc { display: flex; flex-direction: column; gap: var(--space-2); scroll-margin-top: 120px; }
+  .svc .btn { align-self: flex-start; margin-top: var(--space-4); }
+  .num { font-family: var(--font-display); font-size: 32px; color: var(--electric); margin-bottom: var(--space-4); }
+  .price { margin-top: auto; padding-top: var(--space-4); border-top: 1px solid var(--line); font-weight: 700; color: var(--sapphire); }
+  .steps { list-style: none; padding: 0; margin: 0; }
+  .step-n {
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; margin-bottom: var(--space-4);
+    background: linear-gradient(160deg, #3b82f6, var(--sapphire-strong)); box-shadow: inset 0 1px 0 #ffffff66, var(--glow);
+  }
+  .faqs { display: grid; gap: var(--space-4); max-width: 820px; }
+  .faq { padding: var(--space-4) var(--space-6); }
+  .faq summary { cursor: pointer; font-weight: 700; font-size: 18px; }
+  .faq p { margin-bottom: 0; }
+</style>

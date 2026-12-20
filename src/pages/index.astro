@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import VideoTile from '../components/VideoTile.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import { site, stats, services, work, brands, socials } from '../data/site';
+const reel = work.find((w) => w.video)?.video;
+---
+<Base>
+  <section class="hero">
+    <div class="hero-media" aria-hidden="true">
+      {reel ? <video src={reel} autoplay muted loop playsinline></video> : <div class="hero-fallback"></div>}
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="container hero-inner">
+      <span class="eyebrow reveal">Content creator · Brand partner</span>
+      <h1 class="hero-title reveal d1">Content that makes people <span class="gloss-text">stop scrolling.</span></h1>
+      <p class="lead reveal d2">I'm {site.name}. {site.intro}</p>
+      <div class="btn-row reveal d3">
+        <a href="/contact" class="btn btn-primary">Work with me</a>
+        <a href="/work" class="btn btn-glass">See my work</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container stats">
+    <div class="grid grid-3">
+      {stats.map((s) => (
+        <div class="glass card stat">
+          <span class="stat-value gloss-text">{s.value}</span>
+          <span class="muted">{s.label}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="section-head">
+      <span class="eyebrow">What I do</span>
+      <h2>Content built for brands</h2>
+    </div>
+    <div class="grid grid-3">
+      {services.map((s, i) => (
+        <a href={`/services#${s.slug}`} class="glass card service">
+          <span class="num">0{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p class="muted">{s.short}</p>
+          <span class="more">Learn more →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section featured">
+    <div class="section-head split">
+      <div>
+        <span class="eyebrow">Featured work</span>
+        <h2>Recent favourites</h2>
+      </div>
+      <a href="/work" class="btn btn-glass">View all work</a>
+    </div>
+    <div class="grid grid-4">
+      {work.slice(0, 4).map((w) => <VideoTile {...w} />)}
+    </div>
+  </section>
+
+  <section class="container brands">
+    <p class="eyebrow">Brands I've worked with</p>
+    <div class="brand-row">
+      {brands.map((b) => <span>{b}</span>)}
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="section-head center">
+      <span class="eyebrow">Follow me</span>
+      <h2>Come hang out</h2>
+    </div>
+    <div class="grid grid-4">
+      {socials.map((s) => (
+        <a href={s.url} target="_blank" rel="noopener" class="glass card follow">
+          <span class="follow-icon"><SocialIcon name={s.name} size={26} /></span>
+          <strong>{s.name}</strong>
+          <span class="muted">{s.handle}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; min-height: min(88vh, 820px); display: grid; align-items: center; margin-top: -84px; padding-top: 84px; overflow: hidden; }
+  .hero-media, .hero-media video, .hero-fallback, .hero-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero-media { z-index: -1; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+  .hero-fallback { background: radial-gradient(60% 70% at 80% 30%, #38bdf840, transparent 70%), radial-gradient(50% 60% at 10% 80%, #1d4ed855, transparent 70%); }
+  .hero-overlay { background: linear-gradient(180deg, #050b1f66 0%, #050b1fb3 100%); }
+  .hero-inner { padding-block: var(--space-24); }
+  .hero-inner .lead { margin: var(--space-6) 0 var(--space-12); }
+  .stats { margin-top: calc(-1 * var(--space-12)); position: relative; }
+  .stat { display: flex; flex-direction: column; gap: 4px; }
+  .stat-value { font-family: var(--font-display); font-size: 48px; line-height: 56px; }
+  .service { color: var(--ink); display: flex; flex-direction: column; min-height: 240px; }
+  .service:hover { color: var(--ink); }
+  .num { font-family: var(--font-display); font-size: 32px; color: var(--electric); margin-bottom: var(--space-6); }
+  .more { margin-top: auto; color: var(--sapphire); font-weight: 600; }
+  .split { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); flex-wrap: wrap; }
+  .brands { text-align: center; padding-block: var(--space-12); border-block: 1px solid var(--line); }
+  .brand-row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-6) var(--space-12); }
+  .brand-row span { font-family: var(--font-display); font-size: 24px; color: var(--ink-muted); opacity: .8; }
+  .follow { color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .follow:hover { color: var(--ink); }
+  .follow-icon { width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; margin-bottom: var(--space-2);
+    background: linear-gradient(160deg, #3b82f6, var(--sapphire-strong)); box-shadow: inset 0 1px 0 #ffffff66, var(--glow); }
+</style>

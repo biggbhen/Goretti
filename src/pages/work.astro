@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import VideoTile from '../components/VideoTile.astro';
+import { work } from '../data/site';
+const filters = [
+  { id: 'all', label: 'All' },
+  { id: 'marketing', label: 'Marketing' },
+  { id: 'promotional', label: 'Promotional' },
+  { id: 'collabs', label: 'Collabs' },
+];
+---
+<Base title="Work">
+  <section class="container section">
+    <div class="section-head">
+      <span class="eyebrow reveal">Portfolio</span>
+      <h1 class="page-title reveal d1">Work that <span class="gloss-text">worked.</span></h1>
+      <p class="lead reveal d2">A few favourite collabs and campaigns. Hover or tap a video to play it.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter work">
+      {filters.map((f, i) => <button class="pill" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>)}
+    </div>
+    <div class="grid grid-3 work-grid">
+      {work.map((w) => <VideoTile {...w} />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-6); }
+  .work-grid :global(.tile[hidden]) { display: none; }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const tiles = document.querySelectorAll<HTMLElement>('.work-grid .tile');
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const f = b.dataset.filter;
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      tiles.forEach((t) => (t.hidden = f !== 'all' && t.dataset.category !== f));
+    }),
+  );
+</script>

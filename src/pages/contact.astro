@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import { site, socials, services, budgets } from '../data/site';
+---
+<Base title="Contact" hideCta>
+  <section class="container section contact">
+    <div>
+      <span class="eyebrow reveal">Contact</span>
+      <h1 class="page-title reveal d1">Let's work <span class="gloss-text">together.</span></h1>
+      <p class="lead reveal d2">Tell me about your brand and what you have in mind. I reply within 48 hours.</p>
+      <div class="side">
+        <a href={`mailto:${site.email}`} class="email">{site.email}</a>
+        <div class="socials">
+          {socials.map((s) => (
+            <a href={s.url} target="_blank" rel="noopener" class="pill"><SocialIcon name={s.name} size={16} /> {s.name}</a>
+          ))}
+        </div>
+        {site.mediaKitUrl && <a href={site.mediaKitUrl} class="btn btn-glass" download>Download my media kit</a>}
+      </div>
+    </div>
+
+    <form class="glass form" id="enquiry" method="POST" action={site.formEndpoint || undefined} data-endpoint={site.formEndpoint} data-email={site.email}>
+      <div class="row">
+        <label>Your name<input name="name" required autocomplete="name" /></label>
+        <label>Brand or company<input name="company" required autocomplete="organization" /></label>
+      </div>
+      <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+      <div class="row">
+        <label>Budget
+          <select name="budget" required>
+            <option value="" disabled selected>Choose a range</option>
+            {budgets.map((b) => <option>{b}</option>)}
+          </select>
+        </label>
+        <label>Service
+          <select name="service" id="service">
+            {services.map((s) => <option value={s.slug}>{s.title}</option>)}
+            <option value="not-sure">Not sure yet</option>
+          </select>
+        </label>
+      </div>
+      <label>Message<textarea name="message" rows="5" required placeholder="Product, timeline, what success looks like…"></textarea></label>
+      <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button type="submit" class="btn btn-primary">Send enquiry</button>
+      <p class="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</Base>
+
+<style>
+  .contact { display: grid; grid-template-columns: 1fr 1.1fr; gap: var(--space-12); align-items: start; }
+  @media (max-width: 880px) { .contact { grid-template-columns: 1fr; } }
+  .contact .lead { margin-top: var(--space-6); }
+  .side { display: grid; gap: var(--space-6); justify-items: start; margin-top: var(--space-12); }
+  .email { font-family: var(--font-display); font-size: 28px; color: var(--ink); }
+  .socials { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .form { padding: var(--space-12) var(--space-6); display: grid; gap: var(--space-4); border-radius: var(--radius-lg); box-shadow: var(--gloss-edge), var(--glow); }
+  @media (min-width: 600px) { .form { padding: var(--space-12); } }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+  label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+  input, select, textarea {
+    font: 400 16px/24px var(--font-sans); color: var(--ink); padding: 12px 16px; border-radius: var(--radius-sm);
+    background: #050b1f99; border: 1px solid var(--line); box-shadow: inset 0 1px 0 #ffffff14; transition: border-color .2s, box-shadow .2s;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--sapphire); box-shadow: var(--focus-ring); }
+  select option { background: #0f1a3a; }
+  .hp { position: absolute; left: -9999px; }
+  .form .btn { justify-self: start; }
+  .status { margin: 0; min-height: 26px; color: var(--ink-muted); }
+  .status.ok { color: #86efac; }
+  .status.err { color: #fca5a5; }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#enquiry')!;
+  const status = form.querySelector<HTMLParagraphElement>('.status')!;
+  const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+
+  // Pre-select a service when arriving from the Services page (?service=…)
+  const pre = new URLSearchParams(location.search).get('service');
+  const sel = form.querySelector<HTMLSelectElement>('#service');
+  if (pre && sel && [...sel.options].some((o) => o.value === pre)) sel.value = pre;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    if (data.get('_gotcha')) return;
+    const endpoint = form.dataset.endpoint;
+    if (!endpoint) {
+      // No form service connected yet: open an email draft instead.
+      const body = [...data.entries()].filter(([k]) => k !== '_gotcha').map(([k, v]) => `${k}: ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Brand enquiry from ' + data.get('company'))}&body=${encodeURIComponent(body)}`;
+      return;
+    }
+    btn.disabled = true;
+    status.className = 'status';
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error();
+      form.reset();
+      status.className = 'status ok';
+      status.textContent = "Thanks! Your enquiry is in. I'll be in touch soon.";
+    } catch {
+      status.className = 'status err';
+      status.textContent = `Something went wrong. Please email ${form.dataset.email} instead.`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
