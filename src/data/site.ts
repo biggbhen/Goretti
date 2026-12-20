@@ -1,7 +1,7 @@
 // All of the creator's details live here. Replace the [placeholders] with real content.
 
 export const site = {
-  name: '[Her name]',
+  name: 'Alex',
   tagline: 'Content that makes people stop scrolling.',
   intro:
     "I create marketing and promotional content that helps brands get seen, trusted and remembered.",
